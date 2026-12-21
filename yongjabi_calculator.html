@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>용잡이 계산기</title>
+<style>
+:root{color-scheme:dark;--bg:#10131b;--panel:#1a2030;--panel2:#222b3d;--line:#344158;--text:#edf2fb;--muted:#a8b4c8;--accent:#8bafff;--gold:#ffd76a;--green:#83dfb0}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#202b43 0,#10131b 58%);color:var(--text);font-family:system-ui,-apple-system,"Noto Sans KR",sans-serif;padding:28px 16px}
+main{max-width:920px;margin:auto}.head{display:flex;justify-content:space-between;align-items:end;gap:16px;margin-bottom:20px}.eyebrow{color:var(--accent);font-size:12px;letter-spacing:.16em;font-weight:800}h1{font-size:30px;margin:4px 0}.sub{color:var(--muted);font-size:14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.panel{background:linear-gradient(145deg,#1c2434,#171d2a);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 12px 35px #0003}.panel h2{font-size:17px;margin:0 0 16px}.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.field label{display:block;color:var(--muted);font-size:13px;margin-bottom:7px}.field input{width:100%;background:#101725;border:1px solid #43516a;color:white;border-radius:10px;padding:12px;font-size:18px;font-weight:700;outline:none}.field input:focus{border-color:var(--accent);box-shadow:0 0 0 3px #8bafff22}
+.levelrow{display:flex;gap:10px;align-items:end}.levelrow .field{flex:1}.btn{border:0;border-radius:10px;padding:12px 15px;background:var(--accent);color:#101827;font-weight:800;cursor:pointer}.btn.secondary{background:#35435c;color:#edf2fb}.btn:hover{filter:brightness(1.1)}
+.metrics{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.metric{background:#111827;border:1px solid #303c52;border-radius:12px;padding:13px}.metric small{color:var(--muted);display:block;margin-bottom:5px}.metric strong{font-size:21px;font-variant-numeric:tabular-nums}.highlight{color:var(--gold)}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:11px 9px;text-align:right;border-bottom:1px solid #303c52}th:first-child,td:first-child{text-align:left}th{color:var(--muted);font-weight:600}tr.best td{color:var(--green);font-weight:800}.hint{font-size:12px;color:var(--muted);line-height:1.6;margin:12px 0 0}.wide{grid-column:1/-1}.recommend{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.recommend strong{font-size:20px;color:var(--gold)}.pill{border:1px solid #465570;background:#222d40;color:#cbd8ed;padding:5px 9px;border-radius:99px;font-size:12px}
+@media(max-width:650px){body{padding:18px 12px}.grid{grid-template-columns:1fr}.wide{grid-column:auto}.head{display:block}h1{font-size:25px}.panel{padding:16px}}
+</style>
+</head>
+<body>
+<main>
+ <header class="head"><div><div class="eyebrow">DRAGON HUNTER TOOL</div><h1>용잡이 계산기</h1><div class="sub">스탯 투자에 따른 기대 딜과 다음 스탯 효율을 계산합니다.</div></div><span class="pill">독립 실행형 HTML</span></header>
+ <div class="grid">
+  <section class="panel">
+   <h2>현재 스탯 입력</h2>
+   <div class="stats">
+    <div class="field"><label for="atk">공격력 스탯</label><input id="atk" type="number" min="0" max="999" value="0"></div>
+    <div class="field"><label for="critd">치명타 데미지 스탯</label><input id="critd" type="number" min="0" max="999" value="0"></div>
+    <div class="field"><label for="critr">치명타 확률 스탯</label><input id="critr" type="number" min="0" max="50" value="0"></div>
+    <div class="field"><label for="combo">연속공격 확률 스탯</label><input id="combo" type="number" min="0" max="50" value="0"></div>
+   </div>
+   <p class="hint">엑셀 원본의 계산식을 그대로 적용합니다. 치명타 확률과 연속공격 확률 스탯은 각각 최대 50으로 제한됩니다.</p>
+  </section>
+  <section class="panel">
+   <h2>레벨 / 추천 스탯</h2>
+   <div class="levelrow">
+    <div class="field"><label for="level">님 레벨 (1~266)</label><input id="level" type="number" min="1" max="266" value="1"></div>
+    <button class="btn" id="apply">추천 스탯 적용</button>
+   </div>
+   <div class="metric" style="margin-top:14px"><small>해당 레벨의 추천 분배</small><strong id="recommendText">공격력 2 · 치뎀 0 · 치확 0 · 연속 0</strong></div>
+   <p class="hint">원본 파일의 숨김 스탯 테이블(U:X)을 레벨별 추천 분배표로 표시합니다. 버튼을 누르면 입력 스탯에 반영됩니다.</p>
+  </section>
+  <section class="panel">
+   <h2>현재 능력치</h2>
+   <div class="metrics">
+    <div class="metric"><small>공격력</small><strong id="vAtk">100</strong></div>
+    <div class="metric"><small>치명타 배율</small><strong id="vCritD">2.00×</strong></div>
+    <div class="metric"><small>치명타 확률</small><strong id="vCritR">0%</strong></div>
+    <div class="metric"><small>연속공격 확률</small><strong id="vCombo">0%</strong></div>
+   </div>
+  </section>
+  <section class="panel">
+   <h2>기대 딜</h2>
+   <div class="metric"><small>현재 기대 딜</small><strong class="highlight" id="damage">200.00</strong></div>
+   <div class="recommend" style="margin-top:14px"><span class="sub">다음 투자 최고 효율</span><strong id="best">공격력</strong></div>
+  </section>
+  <section class="panel wide">
+   <h2>스탯 1포인트 추가 시 효율 비교</h2>
+   <table><thead><tr><th>투자 항목</th><th>예상 기대 딜</th><th>현재 대비 증가량</th></tr></thead><tbody id="efficiency"></tbody></table>
+   <p class="hint">원본 수식 기준: 공격력 +5, 치명타 데미지 +0.15, 치명타 확률 +2%p, 연속공격 확률 +2%p. 치확/연속 확률이 50스탯이면 해당 항목의 추가 효율은 0으로 처리합니다.</p>
+  </section>
+ </div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const labels=['공격력','치명타 데미지','치명타 확률','연속공격 확률'];
+// 원본 통합문서 U:X의 레벨별 추천값(레벨 1은 2행).
+const allocation=[
+[2,0,0,0],[3,0,0,0],[4,0,0,0],[5,0,0,0],[6,0,0,0],[7,0,0,0],[8,0,0,0],[9,0,0,0],[10,0,0,0],[11,0,0,0],[12,0,0,0],[13,0,0,0],[14,0,0,0],[15,0,0,0],[16,0,0,0],[17,0,0,0],[18,0,0,0],[19,0,0,0],[20,0,0,0],[21,0,0,0],[22,0,0,0],[23,0,0,0],[24,0,0,0],[25,0,0,0],[26,0,0,0],[27,0,0,0],[28,0,0,0],[29,0,0,0],[30,0,0,0],[31,0,0,0],
+[31,0,1,0],[31,0,1,1],[32,0,1,1],[32,0,2,1],[32,0,2,2],[33,0,2,2],[33,0,3,2],[33,0,3,3],[33,0,4,3],[34,0,4,3],[34,0,4,4],[35,0,4,4],[35,0,5,4],[35,0,5,5],[35,0,6,5],[35,0,6,6],[36,0,6,6],[37,0,6,6],[37,0,7,6],[37,1,7,6],[37,1,8,6],[37,2,8,6],[37,2,9,6],[37,3,9,6],[37,3,10,6],[37,4,10,6],[37,4,11,6],[37,5,11,6],[37,5,12,6],[37,6,12,6],[37,6,13,6],[37,7,13,6],[37,7,14,6],[37,8,14,6],[37,8,15,6],[37,9,15,6],[37,9,16,6],[37,10,16,6],[37,10,17,6],[37,11,17,6],[37,11,18,6],[37,12,18,6],[37,12,19,6],[37,13,19,6],[37,13,20,6],[37,14,20,6],[37,14,21,6],[37,15,21,6],[37,15,22,6],[37,16,22,6],[37,16,23,6],[37,17,23,6],[37,17,24,6],[37,18,24,6],[37,18,25,6],[37,19,25,6],[37,19,26,6],[37,20,26,6],[37,20,27,6],[37,21,27,6],[37,21,28,6],[37,22,28,6],[37,22,29,6],[37,23,29,6],[37,23,30,6],[37,24,30,6],[37,24,31,6],[37,25,31,6],[37,25,32,6],[37,26,32,6],[37,26,33,6],[37,27,33,6],[37,27,34,6],[37,28,34,6],[37,28,35,6],[37,29,35,6],[37,29,36,6],[37,30,36,6],[37,30,37,6],[37,31,37,6],[37,31,38,6],[37,32,38,6],[37,32,39,6],[37,33,39,6],[37,33,40,6],[37,34,40,6],[37,34,41,6],[37,35,41,6],[37,35,42,6],[37,36,42,6],[37,36,43,6],[37,37,43,6],[37,37,44,6],[37,38,44,6],[37,38,45,6],[37,39,45,6],[37,39,46,6],[37,40,46,6],[37,40,47,6],[37,41,47,6],[37,41,48,6],[37,42,48,6],[37,42,49,6],[37,43,49,6],[37,43,50,6],[37,43,50,7],[37,44,50,7],[38,44,50,7],[38,44,50,8],[38,45,50,8],[39,45,50,8],[39,45,50,9],[39,46,50,9],[40,46,50,9],[40,46,50,10],[40,47,50,10],[41,47,50,10],[41,47,50,11],[41,48,50,11],[42,48,50,11],[42,48,50,12],[42,49,50,12],[43,49,50,12],[43,49,50,13],[43,50,50,13],[44,50,50,13],[44,50,50,14],[44,51,50,14],[45,51,50,14],[45,51,50,15],[45,52,50,15],[46,52,50,15],[46,52,50,16],[46,53,50,16],[47,53,50,16],[47,53,50,17],[47,54,50,17],[48,54,50,17],[48,54,50,18],[48,55,50,18],[49,55,50,18],[49,55,50,19],[49,56,50,19],[50,56,50,19],[50,56,50,20],[51,57,50,20],[51,57,50,21],[52,58,50,21],[52,58,50,22],[53,59,50,22],[53,59,50,23],[54,60,50,23],[54,60,50,24],[55,61,50,24],[55,61,50,25],[56,62,50,25],[56,62,50,26],[57,63,50,26],[57,63,50,27],[58,64,50,27],[58,64,50,28],[59,65,50,28],[59,65,50,29],[60,66,50,29],[60,66,50,30],[61,67,50,30],[61,67,50,31],[62,68,50,31],[62,68,50,32],[63,69,50,32],[63,69,50,33],[64,70,50,33],[64,70,50,34],[65,71,50,34],[65,71,50,35],[66,72,50,35],[66,72,50,36],[67,73,50,36],[67,73,50,37],[68,74,50,37],[68,74,50,38],[69,75,50,38],[69,75,50,39],[70,76,50,39],[70,76,50,40],[71,77,50,40],[71,77,50,41],[72,78,50,41],[72,78,50,42],[73,79,50,42],[73,79,50,43],[74,80,50,43],[74,80,50,44],[75,81,50,44],[75,81,50,45],[76,82,50,45],[76,82,50,46],[77,83,50,46],[77,83,50,47],[78,84,50,47],[78,84,50,48],[78,85,50,48],[78,85,50,49],[79,85,50,49],[79,86,50,49],[80,86,50,49],[80,87,50,50]
+];
+function vals(){return ['atk','critd','critr','combo'].map(id=>Math.max(0,Number($(id).value)||0))}
+function calc(s){let [a,b,c,d]=s;let A=100+5*a,B=2+.15*b,C=.02*c,D=.02*d;return A*(1+(B-1)*C)*(1+D)}
+function render(){
+ let s=vals(),[a,b,c,d]=s;let A=100+5*a,B=2+.15*b,C=.02*c,D=.02*d,base=calc(s);
+ $('vAtk').textContent=A.toFixed(0);$('vCritD').textContent=B.toFixed(2)+'×';$('vCritR').textContent=(C*100).toFixed(0)+'%';$('vCombo').textContent=(D*100).toFixed(0)+'%';$('damage').textContent=base.toFixed(2);
+ let gains=[
+  (A+5)*(1+(B-1)*C)*(1+D),
+  A*(1+(B+.15-1)*C)*(1+D),
+  c>=50?0:A*(1+(B-1)*(C+.02))*(1+D),
+  d>=50?0:A*(1+(B-1)*C)*(1+D+.02)
+ ];
+ let best=Math.max(...gains),idx=gains.indexOf(best);$('best').textContent=labels[idx];
+ $('efficiency').innerHTML=gains.map((v,i)=>`<tr class="${i===idx?'best':''}"><td>${labels[i]} ${i===idx?'★':''}</td><td>${v.toFixed(2)}</td><td>${(v-base).toFixed(2)}</td></tr>`).join('');
+ let lv=Math.min(266,Math.max(1,Number($('level').value)||1)),rec=allocation[lv-1]||allocation[allocation.length-1];
+ $('recommendText').textContent=`공격력 ${rec[0]} · 치뎀 ${rec[1]} · 치확 ${rec[2]} · 연속 ${rec[3]}`;
+}
+['atk','critd','critr','combo','level'].forEach(id=>$(id).addEventListener('input',render));
+$('apply').addEventListener('click',()=>{let lv=Math.min(266,Math.max(1,Number($('level').value)||1)),r=allocation[lv-1]||allocation.at(-1);['atk','critd','critr','combo'].forEach((id,i)=>$(id).value=r[i]);render()});
+render();
+</script>
+</body></html>
